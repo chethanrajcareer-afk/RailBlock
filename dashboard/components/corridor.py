@@ -68,6 +68,6 @@ def render_corridor(stations: pd.DataFrame) -> None:
 
     st.subheader("Fictional railway corridor")
     st.caption("A linear representation of the synthetic corridor. Station positions are scaled by fictional kilometre distance.")
-    st.plotly_chart(build_corridor_figure(stations), use_container_width=True)
+    st.plotly_chart(build_corridor_figure(stations), width="stretch")
     station_path = " → ".join(stations.sort_values("sequence")["station_id"].tolist())
     st.markdown(f"**Station sequence:** {station_path}")

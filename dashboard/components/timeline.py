@@ -168,4 +168,4 @@ def render_timeline(
         margin={"l": 0, "r": 0, "t": 25, "b": 0},
         bargap=0.35,
     )
-    st.plotly_chart(figure, use_container_width=True)
+    st.plotly_chart(figure, width="stretch")

@@ -30,11 +30,13 @@ from dashboard.components.blocks import (
 )
 from dashboard.components.corridor import render_corridor
 from dashboard.components.maintenance import render_maintenance_explorer
+from dashboard.components.overview import render_schedule_overview
 from dashboard.components.planning import render_planning_dashboard
 from dashboard.components.section_detail import render_section_detail
 from dashboard.components.swr_reference import render_swr_reference
 from dashboard.components.timeline import render_timeline
 from dashboard.components.trains import render_train_explorer
+from dashboard.components.what_if import render_what_if
 from dashboard.utils.data_loader import (
     DashboardDataError,
     default_data_dir,
@@ -200,45 +202,22 @@ def _render_overview(data: dict) -> None:
     """Render the dashboard overview."""
 
     _render_header(
-        "RailBlock",
-        "AI-assisted railway maintenance block planning and asset risk "
-        "decision support.",
+        "Maintenance planning dashboard",
+        "Explore a synthetic maintenance plan, its railway corridor and the competing access windows.",
     )
+    render_schedule_overview(data["maintenance_tasks"])
 
-    st.info(
-        "This prototype combines constraint optimization, asset-risk "
-        "prediction, schedule validation, and explainable decision analysis "
-        "using fictional synthetic railway data."
-    )
-
-    _render_overview_kpis(data)
-
-    st.divider()
-
-    st.subheader("Railway corridor")
-
-    render_corridor(data["stations"])
-
-    st.divider()
-
-    st.subheader("Section detail")
-
-    selected_section = render_section_detail(
-        data["stations"],
-        data["sections"],
-        data["maintenance_tasks"],
-        data["train_movements"],
-        data["block_availability"],
-    )
-
-    st.divider()
-
-    render_timeline(
-        selected_section,
-        data["maintenance_tasks"],
-        data["train_movements"],
-        data["block_availability"],
-    )
+    with st.expander("Synthetic planning inputs and corridor"):
+        _render_overview_kpis(data)
+        render_corridor(data["stations"])
+        selected_section = render_section_detail(
+            data["stations"], data["sections"], data["maintenance_tasks"],
+            data["train_movements"], data["block_availability"],
+        )
+        render_timeline(
+            selected_section, data["maintenance_tasks"],
+            data["train_movements"], data["block_availability"],
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -343,22 +322,6 @@ def _render_unscheduled_work(data: dict) -> None:
 # Page: What-if Analysis
 # ---------------------------------------------------------------------------
 
-def _render_what_if() -> None:
-    """Render the current What-if Analysis placeholder."""
-
-    _render_header(
-        "What-If Analysis",
-        "Evaluate how planning decisions change when optimization "
-        "assumptions change.",
-    )
-
-    st.info(
-        "The risk-weight sensitivity engine is already implemented. "
-        "The interactive What-If interface will connect to it in a "
-        "later Phase 2.5 milestone."
-    )
-
-
 # ---------------------------------------------------------------------------
 # Page: Data Explorer
 # ---------------------------------------------------------------------------
@@ -443,7 +406,7 @@ def main() -> None:
 
     elif page == "🧪 What-If Analysis":
 
-        _render_what_if()
+        render_what_if()
 
     elif page == "🗂️ Data Explorer":
 

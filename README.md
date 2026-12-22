@@ -6,7 +6,7 @@ RailBlock is a decision-support prototype for coordinating railway infrastructur
 
 The system combines **Operations Research, Machine Learning, schedule validation, and explainable decision analysis** to determine which maintenance tasks can be feasibly scheduled under its explicit model constraints while considering train movements, task deadlines, maintenance duration, departmental coordination, and predicted asset failure risk.
 
-**Current stage — Phase 2.4.7:** RailBlock includes risk-aware CP-SAT scheduling, schedule validation, and sensitivity analysis. Its partial Phase 2.5 Streamlit dashboard visualizes and explains generated outputs; it does not yet support interactive re-optimization or What-if simulation.
+**Current stage — Phase 2.4.7:** RailBlock includes risk-aware CP-SAT scheduling, schedule validation, and sensitivity analysis. Its partial Phase 2.5 Streamlit dashboard visualizes generated outputs and compares saved risk-weight scenarios; it does not yet support interactive re-optimization or new What-if simulation runs.
 
 The dashboard also has a separate **SWR Reference** view with selected station names and route lengths transcribed from a 2025 South Western Railway map. The scheduler still uses the fictional synthetic network and is not connected to that reference.
 
@@ -613,6 +613,13 @@ streamlit run dashboard/app.py
 The dashboard uses the RailBlock block-and-track logo and a navy and green theme.
 The logo assets are stored in `dashboard/assets/`, and the theme is configured
 in `.streamlit/config.toml`. Restart Streamlit after changing theme settings.
+
+The What-if Analysis page compares previously generated risk-weight sensitivity
+results from `outputs/risk_weight_sensitivity.csv`. Selecting weights does not
+run the solver or change a schedule. If the file is missing, generate it with
+`python -m src.optimization.risk_weight_sensitivity`; this replaces that
+experiment's output files. The existing summary does not contain complete
+provenance and may not reflect the current code or data.
 
 ### 7. Generate a risk-aware scheduling experiment report
 

@@ -41,23 +41,28 @@ def render_swr_reference() -> None:
     selected_stations = stations.loc[stations["division"] == division]
     selected_sections = sections.loc[sections["division"] == division]
 
-    st.subheader("Selected stations")
-    st.dataframe(
-        selected_stations[["station_name", "station_code", "selection_note"]].rename(
-            columns={"station_name": "Station", "station_code": "Code", "selection_note": "Map note"}
-        ),
-        hide_index=True,
-    )
-    st.subheader("Selected route sections")
+    station_column, section_column = st.columns(2)
+    with station_column:
+        st.subheader("Selected stations")
+        st.caption(f"{len(selected_stations)} selected stations")
+        st.dataframe(
+            selected_stations[["station_name", "station_code"]].rename(
+                columns={"station_name": "Station", "station_code": "Code"}
+            ),
+            hide_index=True,
+        )
+    with section_column:
+        st.subheader("Selected route sections")
+        st.caption(f"{len(selected_sections)} selected route sections · route kilometres")
+        st.dataframe(
+            selected_sections[["from_station", "to_station", "route_km"]].rename(
+                columns={"from_station": "From", "to_station": "To", "route_km": "Route km"}
+            ),
+            hide_index=True,
+        )
     st.caption(
         "Route kilometres are transcribed from the map's Group Wise Track and Electrification "
         "Details table. Endpoints may have intermediate stations; exclusive boundaries are retained. "
         "Route km is not running-track km."
-    )
-    st.dataframe(
-        selected_sections[["from_station", "to_station", "route_km"]].rename(
-            columns={"from_station": "From", "to_station": "To", "route_km": "Route km"}
-        ),
-        hide_index=True,
     )
     st.caption("Source: South Western Railway System Map, as on 01-04-2025; supplied PDF, page 1. See docs/swr_reference.md.")
