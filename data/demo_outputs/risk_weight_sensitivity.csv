@@ -1,0 +1,7 @@
+risk_weight,status,tasks_scheduled,tasks_total,schedule_coverage_pct,blocks_used,critical_risk_scheduled,high_risk_scheduled,medium_or_higher_risk_scheduled,average_scheduled_risk,average_unscheduled_risk,scheduled_risk_sum,unscheduled_risk_sum,validation_status,timing_violations,block_violations,duration_violations,section_violations,duplicate_tasks,maintenance_conflicts,train_conflicts,total_violations,objective_value
+0,OPTIMAL,63,108,58.33,52,1,3,15,0.176005,0.153,11.0883,6.885,VALID,0,0,0,0,0,0,0,0,5980.0
+25,OPTIMAL,63,108,58.33,52,1,3,15,0.176005,0.153,11.0883,6.885,VALID,0,0,0,0,0,0,0,0,6254.0
+50,OPTIMAL,63,108,58.33,52,1,3,15,0.176005,0.153,11.0883,6.885,VALID,0,0,0,0,0,0,0,0,6536.0
+100,OPTIMAL,63,108,58.33,52,1,3,15,0.176005,0.153,11.0883,6.885,VALID,0,0,0,0,0,0,0,0,7093.0
+150,OPTIMAL,64,108,59.26,54,1,3,15,0.173941,0.15548,11.1322,6.8411,VALID,0,0,0,0,0,0,0,0,7645.0
+200,OPTIMAL,64,108,59.26,54,1,3,15,0.173941,0.15548,11.1322,6.8411,VALID,0,0,0,0,0,0,0,0,8198.0

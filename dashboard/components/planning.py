@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from dashboard.utils.output_sources import planning_output_dir
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_DIR = PROJECT_ROOT / "outputs"
@@ -26,25 +27,31 @@ INFEASIBILITY_FILE = OUTPUT_DIR / "infeasibility_analysis.csv"
 def load_planning_outputs() -> dict[str, pd.DataFrame]:
     """Load optimizer output files without modifying them."""
 
-    if not SCHEDULE_FILE.is_file():
+    output_dir = planning_output_dir()
+    schedule_file = output_dir / SCHEDULE_FILE.name
+    diagnostics_file = output_dir / DIAGNOSTICS_FILE.name
+    utilization_file = output_dir / UTILIZATION_FILE.name
+    infeasibility_file = output_dir / INFEASIBILITY_FILE.name
+
+    if not schedule_file.is_file():
         raise FileNotFoundError(
-            f"Optimized schedule not found: {SCHEDULE_FILE}"
+            f"Optimized schedule not found: {schedule_file}"
         )
 
-    schedule = pd.read_csv(SCHEDULE_FILE)
+    schedule = pd.read_csv(schedule_file)
 
     outputs = {
     "schedule": schedule,
 }
 
-    if DIAGNOSTICS_FILE.is_file():
-        outputs["diagnostics"] = pd.read_csv(DIAGNOSTICS_FILE)
+    if diagnostics_file.is_file():
+        outputs["diagnostics"] = pd.read_csv(diagnostics_file)
 
-    if UTILIZATION_FILE.is_file():
-        outputs["utilization"] = pd.read_csv(UTILIZATION_FILE)
+    if utilization_file.is_file():
+        outputs["utilization"] = pd.read_csv(utilization_file)
 
-    if INFEASIBILITY_FILE.is_file():
-        outputs["infeasibility"] = pd.read_csv(INFEASIBILITY_FILE)
+    if infeasibility_file.is_file():
+        outputs["infeasibility"] = pd.read_csv(infeasibility_file)
 
     return outputs
 

@@ -46,6 +46,7 @@ def test_dashboard_compares_saved_scenarios_and_handles_missing(tmp_path: Path, 
     assert not app.exception
     assert "Second: weight 0" in app.dataframe[0].value.columns
     monkeypatch.setattr(what_if, "SUMMARY_FILE", tmp_path / "missing.csv")
+    monkeypatch.setattr(what_if, "DEMO_SUMMARY_FILE", tmp_path / "missing_demo.csv")
     app.run()
     assert not app.exception
     assert any("No saved risk-weight" in item.value for item in app.warning)

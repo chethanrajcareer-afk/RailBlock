@@ -10,6 +10,8 @@ The system combines **Operations Research, Machine Learning, schedule validation
 
 The dashboard also has a separate **SWR Reference** view with selected station names and route lengths transcribed from a 2025 South Western Railway map. The scheduler still uses the fictional synthetic network and is not connected to that reference.
 
+For a fresh clone or Streamlit Community Cloud deployment, the dashboard can show a bundled synthetic demo snapshot from `data/demo_outputs/`. These are historical saved examples with incomplete provenance, not live railway data or a newly computed plan. Locally generated results in `outputs/` take precedence when an optimized schedule is present; the what-if page separately prefers its local sensitivity summary. The bundled snapshot does not include detailed diagnostics.
+
 > **SIH Problem Statement:** AI-Powered Automatic Block Planning to Maximize Asset Availability for Train Operations on Indian Railways.
 
 ---

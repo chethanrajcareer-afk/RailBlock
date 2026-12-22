@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from dashboard.utils.output_sources import planning_output_dir
 
 RISK_LEVEL_ORDER = [
     "Critical",
@@ -30,7 +31,7 @@ def _project_root() -> Path:
 def _risk_file() -> Path:
     """Return the generated asset-risk score file."""
 
-    return _project_root() / "outputs" / "asset_risk_scores.csv"
+    return planning_output_dir() / "asset_risk_scores.csv"
 
 
 def _maintenance_file() -> Path:
@@ -42,7 +43,7 @@ def _maintenance_file() -> Path:
 def _schedule_file() -> Path:
     """Return the optimized maintenance schedule."""
 
-    return _project_root() / "outputs" / "optimized_schedule.csv"
+    return planning_output_dir() / "optimized_schedule.csv"
 
 
 # ---------------------------------------------------------------------------

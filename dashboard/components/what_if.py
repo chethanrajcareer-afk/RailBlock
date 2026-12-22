@@ -6,8 +6,10 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from dashboard.utils.output_sources import DEMO_OUTPUT_DIR
 
 SUMMARY_FILE = Path(__file__).resolve().parents[2] / "outputs" / "risk_weight_sensitivity.csv"
+DEMO_SUMMARY_FILE = DEMO_OUTPUT_DIR / "risk_weight_sensitivity.csv"
 REQUIRED_COLUMNS = {
     "risk_weight", "status", "tasks_scheduled", "tasks_total", "schedule_coverage_pct",
     "blocks_used", "average_scheduled_risk", "validation_status", "total_violations",
@@ -55,8 +57,11 @@ def render_what_if() -> None:
         "Selecting weights displays saved results; it does not run the solver or change a schedule. "
         "These older experiment files do not record full input and code provenance, so they may be stale."
     )
+    summary_file = SUMMARY_FILE if SUMMARY_FILE.is_file() else DEMO_SUMMARY_FILE
+    if summary_file == DEMO_SUMMARY_FILE and summary_file.is_file():
+        st.caption("Source: bundled synthetic demo snapshot; this is a separate historical experiment.")
     try:
-        scenarios = load_saved_scenarios(SUMMARY_FILE)
+        scenarios = load_saved_scenarios(summary_file)
     except FileNotFoundError:
         st.warning("No saved risk-weight experiment was found. Generate it from the project directory:")
         st.code("python -m src.optimization.risk_weight_sensitivity", language="bash")

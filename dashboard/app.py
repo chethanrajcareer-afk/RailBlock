@@ -42,6 +42,7 @@ from dashboard.utils.data_loader import (
     default_data_dir,
     load_dashboard_data,
 )
+from dashboard.utils.output_sources import DEMO_OUTPUT_DIR, planning_output_dir
 
 
 # ---------------------------------------------------------------------------
@@ -98,6 +99,11 @@ def _render_sidebar() -> str:
             "Prototype · Planning uses fictional data. The SWR reference is "
             "historical and separate from the optimizer."
         )
+        if planning_output_dir() == DEMO_OUTPUT_DIR:
+            st.caption(
+                "Plan and risk: bundled synthetic demo snapshot, not a live run. "
+                "Results may be stale and do not have full provenance."
+            )
 
     return page
 
