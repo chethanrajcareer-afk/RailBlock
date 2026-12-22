@@ -13,6 +13,7 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+BRAND_DIR = PROJECT_ROOT / "dashboard" / "assets"
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -31,6 +32,7 @@ from dashboard.components.corridor import render_corridor
 from dashboard.components.maintenance import render_maintenance_explorer
 from dashboard.components.planning import render_planning_dashboard
 from dashboard.components.section_detail import render_section_detail
+from dashboard.components.swr_reference import render_swr_reference
 from dashboard.components.timeline import render_timeline
 from dashboard.components.trains import render_train_explorer
 from dashboard.utils.data_loader import (
@@ -46,64 +48,10 @@ from dashboard.utils.data_loader import (
 
 st.set_page_config(
     page_title="RailBlock — Maintenance Planning",
-    page_icon="🚆",
+    page_icon=str(BRAND_DIR / "railblock-icon.png"),
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-
-# ---------------------------------------------------------------------------
-# Styling
-# ---------------------------------------------------------------------------
-
-def _apply_control_room_style() -> None:
-    """Apply restrained styling suitable for a railway planning interface."""
-
-    st.markdown(
-        """
-        <style>
-        .stMainBlockContainer {
-            padding-top: 1.5rem;
-            padding-bottom: 3rem;
-        }
-
-        [data-testid="stMetric"] {
-            background: #162433;
-            border-left: 4px solid #1F77B4;
-            border-radius: 6px;
-            padding: 0.75rem;
-        }
-
-        [data-testid="stMetricLabel"] {
-            color: #B7C6D6;
-        }
-
-        [data-testid="stMetricValue"] {
-            color: #F4F7FA;
-        }
-
-        section[data-testid="stSidebar"] {
-            border-right: 1px solid rgba(128, 128, 128, 0.2);
-        }
-
-        .railblock-header {
-            padding: 0.25rem 0 1rem 0;
-        }
-
-        .railblock-subtitle {
-            color: #8FA3B8;
-            font-size: 0.95rem;
-        }
-
-        .railblock-disclaimer {
-            color: #8FA3B8;
-            font-size: 0.8rem;
-            line-height: 1.4;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -125,19 +73,8 @@ def _render_sidebar() -> str:
     """Render dashboard navigation and return the selected page."""
 
     with st.sidebar:
-        st.markdown(
-            """
-            <div class="railblock-header">
-                <h1>🚆 RailBlock</h1>
-                <div class="railblock-subtitle">
-                    Railway Maintenance Planning
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        st.divider()
+        st.image(BRAND_DIR / "railblock-wordmark-inverse.png", width="stretch")
+        st.caption("Railway maintenance planning")
 
         page = st.radio(
             "Navigation",
@@ -148,24 +85,16 @@ def _render_sidebar() -> str:
                 "🚆 Timeline",
                 "🔍 Decision Explorer",
                 "📋 Unscheduled Work",
+                "🗺️ SWR Reference",
                 "🧪 What-If Analysis",
                 "🗂️ Data Explorer",
             ],
             label_visibility="collapsed",
         )
 
-        st.divider()
-
-        st.markdown(
-            """
-            <div class="railblock-disclaimer">
-                <strong>Prototype</strong><br>
-                Uses fictional synthetic railway data.
-                This dashboard does not represent operational
-                Indian Railways data or rules.
-            </div>
-            """,
-            unsafe_allow_html=True,
+        st.caption(
+            "Prototype · Planning uses fictional data. The SWR reference is "
+            "historical and separate from the optimizer."
         )
 
     return page
@@ -201,32 +130,38 @@ def _render_overview_kpis(data: dict) -> None:
     ]
 
     st.subheader("Planning overview")
+    st.caption("Synthetic planning data")
 
     primary_cards = st.columns(5)
 
     primary_cards[0].metric(
         "Stations",
         len(stations),
+        border=True,
     )
 
     primary_cards[1].metric(
         "Sections",
         len(sections),
+        border=True,
     )
 
     primary_cards[2].metric(
         "Maintenance tasks",
         len(tasks),
+        border=True,
     )
 
     primary_cards[3].metric(
         "Train movements",
         len(movements),
+        border=True,
     )
 
     primary_cards[4].metric(
         "Available block windows",
         len(available_blocks),
+        border=True,
     )
 
     department_cards = st.columns(3)
@@ -466,8 +401,6 @@ def _render_data_explorer(data: dict) -> None:
 def main() -> None:
     """Run the RailBlock Streamlit dashboard."""
 
-    _apply_control_room_style()
-
     page = _render_sidebar()
 
     try:
@@ -503,6 +436,10 @@ def main() -> None:
     elif page == "📋 Unscheduled Work":
 
         _render_unscheduled_work(data)
+
+    elif page == "🗺️ SWR Reference":
+
+        render_swr_reference()
 
     elif page == "🧪 What-If Analysis":
 

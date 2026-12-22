@@ -8,6 +8,8 @@ The system combines **Operations Research, Machine Learning, schedule validation
 
 **Current stage — Phase 2.4.7:** RailBlock includes risk-aware CP-SAT scheduling, schedule validation, and sensitivity analysis. Its partial Phase 2.5 Streamlit dashboard visualizes and explains generated outputs; it does not yet support interactive re-optimization or What-if simulation.
 
+The dashboard also has a separate **SWR Reference** view with selected station names and route lengths transcribed from a 2025 South Western Railway map. The scheduler still uses the fictional synthetic network and is not connected to that reference.
+
 > **SIH Problem Statement:** AI-Powered Automatic Block Planning to Maximize Asset Availability for Train Operations on Indian Railways.
 
 ---
@@ -608,6 +610,10 @@ pytest -q
 streamlit run dashboard/app.py
 ```
 
+The dashboard uses the RailBlock block-and-track logo and a navy and green theme.
+The logo assets are stored in `dashboard/assets/`, and the theme is configured
+in `.streamlit/config.toml`. Restart Streamlit after changing theme settings.
+
 ### 7. Generate a risk-aware scheduling experiment report
 
 ```bash
@@ -859,7 +865,7 @@ RailBlock is an academic and engineering prototype developed for experimentation
 
 It is not affiliated with, endorsed by, or operated by Indian Railways, and it does not use proprietary Indian Railways operational data.
 
-All railway datasets currently used by the project are synthetic.
+All railway data currently used for optimization and risk experiments is synthetic. The separate SWR reference view contains a curated subset of historical map information, not operational inputs.
 
 ---
 
