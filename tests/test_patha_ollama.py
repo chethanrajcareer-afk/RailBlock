@@ -22,48 +22,75 @@ def test_local_tool_call_returns_evidence(sample_tasks, monkeypatch):
     requests_seen = []
     monkeypatch.setattr(patha_ollama, "query_saved_data", lambda args, tasks: {
         "source": "Synthetic schedule", "total_matching": 1, "returned": 1,
-        "rows": [{"task_id": args["task_id"]}],
+        "rows": [{"task_id": args["task_id"], "section_id": "SEC001", "scheduled_start": "2026-01-08T10:00", "scheduled_end": "2026-01-08T11:00"}],
     })
-    calls = [{"function": {"name": "query_saved_data", "arguments": {"dataset": "schedule", "task_id": "MT0001"}}}]
-    replies = iter([
-        {"message": {"role": "assistant", "content": "", "tool_calls": calls}},
-        {"message": {"role": "assistant", "content": "MT0001 is scheduled."}},
-    ])
     def post(payload):
         requests_seen.append(json.loads(json.dumps(payload)))
-        return next(replies)
+        return {"message": {"role": "assistant", "content": json.dumps({"dataset": "schedule"})}}
     result = patha_ollama.ask_ollama("When is MT0001?", sample_tasks, post=post)
-    assert result["evidence"][0]["rows"] == [{"task_id": "MT0001"}]
+    assert result["evidence"][0]["rows"][0]["task_id"] == "MT0001"
+    assert "10:00" in result["text"] and "11:00" in result["text"]
     assert result["source"] == "Synthetic schedule"
-    assert requests_seen[0]["model"] == "qwen3:4b"
-    assert requests_seen[0]["stream"] is False
-    assert requests_seen[1]["messages"][-1]["role"] == "tool"
-    assert "Authorization" not in str(requests_seen)
+    assert not requests_seen  # Exact task IDs bypass model generation for accuracy.
 
 
 def test_model_call_reads_the_real_scenario_summary(sample_tasks, monkeypatch, tmp_path):
     from dashboard.components import what_if
     monkeypatch.setattr(what_if, "SUMMARY_FILE", tmp_path / "missing.csv")
-    calls = [{"function": {"name": "query_saved_data", "arguments": json.dumps({"dataset": "scenarios"})}}]
     replies = iter([
-        {"message": {"role": "assistant", "content": "", "tool_calls": calls}},
-        {"message": {"role": "assistant", "content": "These are saved scenarios."}},
+        {"message": {"role": "assistant", "content": json.dumps({"answer": "These are saved scenarios."})}},
     ])
     response = patha_ollama.ask_ollama("Compare saved scenarios", sample_tasks, post=lambda _: next(replies))
     assert response["evidence"][0]["total_matching"] > 0
     assert "historical synthetic" in response["source"]
 
 
+def test_model_routes_question_and_uses_explicit_date(sample_tasks, monkeypatch):
+    requests_seen = []
+    arguments_seen = []
+    def query(args, tasks):
+        arguments_seen.append(args)
+        return {"source": "Synthetic schedule", "total_matching": 2, "returned": 2, "rows": []}
+    def post(payload):
+        requests_seen.append(payload)
+        return {"message": {"role": "assistant", "content": json.dumps({"dataset": "schedule"})}}
+    monkeypatch.setattr(patha_ollama, "query_saved_data", query)
+    answer = patha_ollama.ask_ollama("What tasks start on 8 January 2026?", sample_tasks, post=post)
+    assert arguments_seen[0]["date"] == "2026-01-08"
+    assert "2 scheduled tasks" in answer["text"]
+    assert requests_seen[0]["format"] == patha_ollama.ROUTE_SCHEMA
+    assert requests_seen[0]["model"] == "qwen3:4b" and requests_seen[0]["stream"] is False
+
+
 def test_rejects_unknown_tools_and_untrusted_output(sample_tasks):
-    unsafe = {"message": {"role": "assistant", "tool_calls": [{"function": {"name": "run_shell", "arguments": {}}}]}}
-    with pytest.raises(PathaLLMError, match="unsupported action"):
+    unsafe = {"message": {"role": "assistant", "content": json.dumps({"dataset": "run_shell"})}}
+    with pytest.raises(PathaLLMError, match="invalid data source"):
         patha_ollama.ask_ollama("test", sample_tasks, post=lambda _: unsafe)
-    invalid = {"message": {"role": "assistant", "tool_calls": [{"function": {"name": "query_saved_data", "arguments": {"dataset": "schedule", "path": "secret.txt"}}}]}}
-    with pytest.raises(PathaLLMError, match="invalid data request"):
+    invalid = {"message": {"role": "assistant", "content": json.dumps({"dataset": "schedule", "path": "secret.txt"})}}
+    with pytest.raises(PathaLLMError, match="invalid data source"):
         patha_ollama.ask_ollama("test", sample_tasks, post=lambda _: invalid)
-    no_tool = {"message": {"role": "assistant", "content": "An unsupported claim."}}
-    response = patha_ollama.ask_ollama("test", sample_tasks, post=lambda _: no_tool)
-    assert "couldn't retrieve" in response["text"]
+    no_data = {"message": {"role": "assistant", "content": json.dumps({"dataset": "unsupported"})}}
+    response = patha_ollama.ask_ollama("test", sample_tasks, post=lambda _: no_data)
+    assert "saved schedule" in response["text"]
+
+
+def test_explicit_filters_do_not_invent_data(sample_tasks):
+    filters = patha_ollama._explicit_filters("Engineering tasks scheduled on 8 January 2026 in SEC015", "schedule")
+    assert filters["date"] == "2026-01-08"
+    assert filters["department"] == "Engineering"
+    assert filters["section_id"] == "SEC015"
+    assert filters["task_id"] is None
+    with pytest.raises(PathaLLMError, match="one task"):
+        patha_ollama._explicit_filters("compare MT0001 and MT0002", "schedule")
+    with pytest.raises(PathaLLMError, match="unambiguous date"):
+        patha_ollama._explicit_filters("scheduled on 08/01/2026", "schedule")
+
+
+def test_relative_or_followup_questions_do_not_silently_use_all_data(sample_tasks):
+    never_post = lambda _: pytest.fail("should not call model")
+    assert "live railway data" in patha_ollama.ask_ollama("what is scheduled now?", sample_tasks, post=never_post)["text"]
+    assert "follow-up references" in patha_ollama.ask_ollama("what about that task?", sample_tasks, post=never_post)["text"]
+    assert "Time ranges" in patha_ollama.ask_ollama("show the first 5 tasks", sample_tasks, post=never_post)["text"]
 
 
 def test_local_provider_requires_operator_opt_in(sample_tasks, monkeypatch):

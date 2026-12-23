@@ -105,7 +105,7 @@ def render_patha(tasks: pd.DataFrame) -> None:
             api_key = st.text_input("OpenAI API key", type="password", key="patha_api_key", help="Used for this browser session only; never put your key in chat.")
             st.caption("Questions, recent chat, and selected saved data are sent to OpenAI. Answers can be wrong; check the evidence.")
         elif mode == "Ollama (local model)":
-            st.caption("Uses `qwen3:4b` on the same computer as the dashboard. Saved-data answers can be wrong; check the evidence.")
+            st.caption("Uses `qwen3:4b` on the same computer as the dashboard. Ask complete questions and check the saved-data evidence.")
         else:
             st.caption("Read-only, rule-based preview · no live data or LLM")
         if not st.session_state.patha_messages:
