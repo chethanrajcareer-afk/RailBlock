@@ -12,6 +12,8 @@ The dashboard also has a separate **SWR Reference** view with selected station n
 
 For a fresh clone or Streamlit Community Cloud deployment, the dashboard can show a bundled synthetic demo snapshot from `data/demo_outputs/`. These are historical saved examples with incomplete provenance, not live railway data or a newly computed plan. Locally generated results in `outputs/` take precedence when an optimized schedule is present; the what-if page separately prefers its local sensitivity summary. The bundled snapshot does not include detailed diagnostics.
 
+**Patha assistant:** The dashboard includes an optional read-only, rule-based chat panel. It can look up a task ID, list up to ten unscheduled tasks, find tasks starting on a specified date (`YYYY-MM-DD`), and explain the saved What-If view. Patha reads the same saved plan as the dashboard; it does not use an LLM, run optimization, access live railway data, or infer reasons missing from the saved diagnostics. Its conversation history lasts only for the current browser session.
+
 > **SIH Problem Statement:** AI-Powered Automatic Block Planning to Maximize Asset Availability for Train Operations on Indian Railways.
 
 ---

@@ -31,6 +31,7 @@ from dashboard.components.blocks import (
 from dashboard.components.corridor import render_corridor
 from dashboard.components.maintenance import render_maintenance_explorer
 from dashboard.components.overview import render_schedule_overview
+from dashboard.components.patha import render_patha
 from dashboard.components.planning import render_planning_dashboard
 from dashboard.components.section_detail import render_section_detail
 from dashboard.components.swr_reference import render_swr_reference
@@ -104,6 +105,7 @@ def _render_sidebar() -> str:
                 "Plan and risk: bundled synthetic demo snapshot, not a live run. "
                 "Results may be stale and do not have full provenance."
             )
+        st.toggle("Show Patha assistant", value=True, key="patha_visible")
 
     return page
 
@@ -367,21 +369,8 @@ def _render_data_explorer(data: dict) -> None:
 # Main
 # ---------------------------------------------------------------------------
 
-def main() -> None:
-    """Run the RailBlock Streamlit dashboard."""
-
-    page = _render_sidebar()
-
-    try:
-        data = _load_cached_data(
-            str(default_data_dir())
-        )
-
-    except DashboardDataError as error:
-        st.error("The RailBlock datasets could not be loaded.")
-        st.code(str(error))
-        st.stop()
-
+def _render_selected_page(page: str, data: dict) -> None:
+    """Render the selected dashboard view."""
     if page == "🏠 Overview":
 
         _render_overview(data)
@@ -417,6 +406,26 @@ def main() -> None:
     elif page == "🗂️ Data Explorer":
 
         _render_data_explorer(data)
+
+
+def main() -> None:
+    """Run the RailBlock Streamlit dashboard."""
+    page = _render_sidebar()
+    try:
+        data = _load_cached_data(str(default_data_dir()))
+    except DashboardDataError as error:
+        st.error("The RailBlock datasets could not be loaded.")
+        st.code(str(error))
+        st.stop()
+
+    if st.session_state.patha_visible:
+        dashboard, assistant = st.columns([7, 3], gap="medium")
+        with dashboard:
+            _render_selected_page(page, data)
+        with assistant:
+            render_patha(data["maintenance_tasks"])
+    else:
+        _render_selected_page(page, data)
 
 
 if __name__ == "__main__":

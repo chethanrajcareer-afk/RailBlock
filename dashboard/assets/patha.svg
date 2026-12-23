@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Patha">
+  <rect x="4" y="4" width="120" height="120" rx="32" fill="#0b203d"/>
+  <path d="M34 77V52c0-15 12-27 30-27s30 12 30 27v25L79 68H49z" fill="#fffdf7"/>
+  <path d="M45 53c3-6 8-6 11 0M72 53c3-6 8-6 11 0" fill="none" stroke="#0b203d" stroke-width="5" stroke-linecap="round"/>
+  <path d="M49 70h10L37 119H8zM69 70h10l41 49H91z" fill="#00a67c"/>
+</svg>
