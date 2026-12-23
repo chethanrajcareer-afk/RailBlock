@@ -14,6 +14,15 @@ For a fresh clone or Streamlit Community Cloud deployment, the dashboard can sho
 
 **Patha assistant:** The dashboard includes a read-only chat panel. The default local mode uses rules for specific saved-plan lookups. An optional OpenAI mode supports more natural questions and uses bounded, read-only tools to retrieve saved schedules, unscheduled tasks, synthetic asset risk, historical scenario summaries, or the separate SWR reference. It uses the OpenAI Responses API and `gpt-6.1-terra`; model access and API billing depend on the user's account. No model is trained or fine-tuned.
 
+**Local Ollama mode:** Patha can also call `qwen3:4b` through Ollama on the **same computer as the Streamlit server**. Install [Ollama for Windows](https://ollama.com/download), then run `ollama pull qwen3:4b` in PowerShell. In the project directory, start a local-only dashboard:
+
+```powershell
+$env:PATHA_ENABLE_OLLAMA = "1"
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py --server.address 127.0.0.1
+```
+
+Open the local URL and choose **Ollama (local model)** in Patha. Ollama must be running and the model must be installed. The first answer may take time while the model loads. This option uses a fixed loopback address, appears only when enabled by the server operator, and requires no OpenAI API key. Do not enable it on a public/shared deployment: a hosted app's loopback is the host machine, not each visitor's computer. The model can make mistakes; verify the evidence.
+
 To use OpenAI mode, choose **OpenAI (your API key)** in Patha and enter your own OpenAI API key in the masked field on a deployment you trust. The key is transmitted to the app server and OpenAI, kept in Streamlit session state for the browser session, and is not saved in the repository. Questions, recent chat, and selected saved data are sent to OpenAI; requests set `store: false`. Do not enter credentials in the chat. The public app has no shared server API key, so each visitor must supply their own. OpenAI calls may be billed separately from ChatGPT. Local lookups work without an API key.
 
 The assistant cannot run optimization or access live railway data; the SWR reference remains separate from synthetic planning. Model answers may be wrong, so inspect the saved-data evidence and source labels. The bundled snapshots are historical and have incomplete provenance. Conversation history lasts only for the current browser session.

@@ -16,6 +16,7 @@ import streamlit as st
 from dashboard.components.overview import prepare_overview_schedule
 from dashboard.components.planning import load_planning_outputs
 from dashboard.components.patha_llm import PathaLLMError, ask_openai
+from dashboard.components.patha_ollama import ask_ollama, ollama_enabled
 from dashboard.utils.output_sources import DEMO_OUTPUT_DIR, planning_output_dir
 
 AVATAR = Path(__file__).resolve().parents[1] / "assets" / "patha.svg"
@@ -94,12 +95,17 @@ def render_patha(tasks: pd.DataFrame) -> None:
             st.image(str(AVATAR), width=48)
             st.subheader("Patha")
         st.caption("Your guide to the saved plan")
-        mode = st.selectbox("Answer mode", ["Local lookups", "OpenAI (your API key)"], key="patha_mode")
+        modes = ["Local lookups", "OpenAI (your API key)"]
+        if ollama_enabled():
+            modes.append("Ollama (local model)")
+        mode = st.selectbox("Answer mode", modes, key="patha_mode")
         api_key = ""
         if mode == "OpenAI (your API key)":
             st.caption("Your key is sent to this app server and OpenAI. Use only an app deployment you trust. API usage may be billed to your account.")
             api_key = st.text_input("OpenAI API key", type="password", key="patha_api_key", help="Used for this browser session only; never put your key in chat.")
             st.caption("Questions, recent chat, and selected saved data are sent to OpenAI. Answers can be wrong; check the evidence.")
+        elif mode == "Ollama (local model)":
+            st.caption("Uses `qwen3:4b` on the same computer as the dashboard. Saved-data answers can be wrong; check the evidence.")
         else:
             st.caption("Read-only, rule-based preview · no live data or LLM")
         if not st.session_state.patha_messages:
@@ -142,6 +148,12 @@ def render_patha(tasks: pd.DataFrame) -> None:
                             response = ask_openai(prompt, tasks, api_key, st.session_state.patha_messages)
                     except PathaLLMError as error:
                         response = {"text": str(error)}
+            elif mode == "Ollama (local model)":
+                try:
+                    with st.spinner("Patha is checking the saved data with local Ollama..."):
+                        response = ask_ollama(prompt, tasks, st.session_state.patha_messages)
+                except PathaLLMError as error:
+                    response = {"text": str(error)}
             else:
                 response = answer_question(prompt, tasks)
             st.session_state.patha_messages.extend([
