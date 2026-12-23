@@ -1,7 +1,7 @@
 """Patha: a small, read-only assistant for saved synthetic planning data.
 
-This first version uses explicit rules, not a language model. It never runs the
-optimizer or infers why a task was rejected from missing diagnostics.
+The default mode uses explicit rules. An optional OpenAI mode uses bounded,
+read-only data queries; neither mode runs the optimizer.
 """
 
 from __future__ import annotations
@@ -15,13 +15,14 @@ import streamlit as st
 
 from dashboard.components.overview import prepare_overview_schedule
 from dashboard.components.planning import load_planning_outputs
+from dashboard.components.patha_llm import PathaLLMError, ask_openai
 from dashboard.utils.output_sources import DEMO_OUTPUT_DIR, planning_output_dir
 
 AVATAR = Path(__file__).resolve().parents[1] / "assets" / "patha.svg"
 HELP = (
     "Try 'scheduled on 2026-01-08', 'show unscheduled work', "
     "'status of MT0001', or 'what-if analysis'. "
-    "I support these specific lookups; I don't use an LLM yet."
+    "Local mode supports these specific lookups and does not use an LLM."
 )
 SCHEDULE_COLUMNS = ["task_id", "section_id", "department", "scheduled_start", "scheduled_end"]
 
@@ -93,7 +94,14 @@ def render_patha(tasks: pd.DataFrame) -> None:
             st.image(str(AVATAR), width=48)
             st.subheader("Patha")
         st.caption("Your guide to the saved plan")
-        st.caption("Read-only, rule-based preview · no live data or LLM")
+        mode = st.selectbox("Answer mode", ["Local lookups", "OpenAI (your API key)"], key="patha_mode")
+        api_key = ""
+        if mode == "OpenAI (your API key)":
+            st.caption("Your key is sent to this app server and OpenAI. Use only an app deployment you trust. API usage may be billed to your account.")
+            api_key = st.text_input("OpenAI API key", type="password", key="patha_api_key", help="Used for this browser session only; never put your key in chat.")
+            st.caption("Questions, recent chat, and selected saved data are sent to OpenAI. Answers can be wrong; check the evidence.")
+        else:
+            st.caption("Read-only, rule-based preview · no live data or LLM")
         if not st.session_state.patha_messages:
             st.write("Ask about saved schedules, task status, or What-If Analysis.")
         if st.session_state.patha_messages:
@@ -105,6 +113,17 @@ def render_patha(tasks: pd.DataFrame) -> None:
                             st.dataframe(pd.DataFrame(message["rows"]), hide_index=True, width="stretch")
                         if message.get("source"):
                             st.caption("Source: " + message["source"])
+                        if message.get("evidence"):
+                            with st.expander("View saved-data evidence"):
+                                for result in message["evidence"]:
+                                    if result.get("error"):
+                                        st.caption(result["error"])
+                                    else:
+                                        st.caption(f"{result['source']} · {result['total_matching']} matching · {result['returned']} shown")
+                                        if result.get("rows"):
+                                            st.dataframe(pd.DataFrame(result["rows"]), hide_index=True, width="stretch")
+                                        if result.get("truncated"):
+                                            st.caption("Results are truncated; ask for a narrower filter.")
         with st.container(horizontal=True):
             unscheduled = st.button("Unscheduled work", key="patha_unscheduled")
             what_if = st.button("What-if analysis", key="patha_what_if")
@@ -114,7 +133,17 @@ def render_patha(tasks: pd.DataFrame) -> None:
         elif what_if:
             prompt = "What-if analysis"
         if prompt:
-            response = answer_question(prompt, tasks)
+            if mode == "OpenAI (your API key)":
+                if not api_key.strip():
+                    response = {"text": "Enter your OpenAI API key in Patha's settings before using OpenAI mode."}
+                else:
+                    try:
+                        with st.spinner("Patha is checking the saved data..."):
+                            response = ask_openai(prompt, tasks, api_key, st.session_state.patha_messages)
+                    except PathaLLMError as error:
+                        response = {"text": str(error)}
+            else:
+                response = answer_question(prompt, tasks)
             st.session_state.patha_messages.extend([
                 {"role": "user", "text": prompt},
                 {"role": "assistant", **response},

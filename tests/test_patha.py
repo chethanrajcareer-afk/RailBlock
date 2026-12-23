@@ -43,7 +43,7 @@ def test_patha_does_not_invent_or_ignore_important_qualifiers(sample_data: pd.Da
     assert "isn't supported" in patha.answer_question("show unscheduled Engineering work", sample_data)["text"]
     assert "isn't supported" in patha.answer_question("scheduled on 2026-01-08 before 10:00", sample_data)["text"]
     assert "does not run the solver" in patha.answer_question("what-if analysis", sample_data)["text"]
-    assert "don't use an LLM" in patha.answer_question("hello", sample_data)["text"]
+    assert "does not use an LLM" in patha.answer_question("hello", sample_data)["text"]
 
 
 def test_patha_handles_missing_schedule(sample_data: pd.DataFrame, monkeypatch: pytest.MonkeyPatch) -> None:

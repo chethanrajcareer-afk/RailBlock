@@ -18,6 +18,9 @@ htmlcov/
 .venv312/
 venv/
 env/
+.env
+.env.*
+.streamlit/secrets.toml
 
 
 # =========================================================
